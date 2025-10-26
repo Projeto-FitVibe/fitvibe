@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitVibe</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background-color: #e9f8ef;
+    }
+
+    /* Tela de login */
+    #login-container, #app-container {
+        display: none;
+        height: 100vh;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    #login-container {
+        background-color: #3cb371;
+        color: white;
+    }
+
+    #login-box {
+        background-color: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        text-align: center;
+        color: #333;
+        width: 300px;
+    }
+
+    #login-box input {
+        width: 90%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+
+    #login-box button {
+        background-color: #3cb371;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+    }
+
+    #login-box button:hover { background-color: #2e8b57; }
+
+    #message { color: #333; margin-top: 10px; }
+
+    /* Tela principal */
+    #app-container {
+        background-color: #f5fff8;
+        flex-direction: column;
+        padding-bottom: 40px;
+    }
+
+    header {
+        background-color: #3cb371;
+        color: white;
+        width: 100%;
+        padding: 15px 0;
+        text-align: center;
+        font-size: 1.5em;
+        font-weight: bold;
+        position: fixed;
+        top: 0;
+        left: 0;
+    }
+
+    .content {
+        margin-top: 80px;
+        text-align: center;
+    }
+
+    .recipes img {
+        width: 200px;
+        border-radius: 10px;
+        margin: 10px;
+        transition: transform 0.3s ease;
+    }
+
+    .recipes img:hover { transform: scale(1.05); }
+
+    .logout-btn {
+        margin-top: 20px;
+        background-color: #d9534f;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .logout-btn:hover { background-color: #b52b27; }
+
+    #success-message {
+        display: none;
+        position: fixed;
+        top: 20px;
+        background: #3cb371;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-weight: bold;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+</style>
+</head>
+<body>
+
+<!-- Tela de Login -->
+<div id="login-container" style="display: flex;">
+    <div id="login-box">
+        <h2>Bem-vindo ao FitVibe 💪</h2>
+        <input type="text" id="username" placeholder="Nome de Usuário">
+        <input type="password" id="password" placeholder="Senha">
+        <button onclick="login()">Entrar</button>
+        <button onclick="createAccount()">Criar Conta</button>
+        <p id="message"></p>
+    </div>
+</div>
+
+<!-- Tela Principal -->
+<div id="app-container">
+    <header>FitVibe - Receitas Saudáveis 🥗</header>
+    <div class="content">
+        <div class="recipes">
+            <h3>Suas Receitas Fitness</h3>
+            <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=500&q=60" alt="Smoothie Verde">
+            <img src="https://images.unsplash.com/photo-1528715471579-d1bcf0ba5e83?auto=format&fit=crop&w=500&q=60" alt="Panqueca Fitness">
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=60" alt="Salada Proteica">
+        </div>
+        <button class="logout-btn" onclick="logout()">Sair</button>
+    </div>
+</div>
+
+<div id="success-message">Você saiu com sucesso!</div>
+
+<script>
+    // Sistema simples de login e cadastro local
+    let users = JSON.parse(localStorage.getItem('fitvibeUsers')) || {};
+
+    function createAccount() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const msg = document.getElementById('message');
+
+        if (!username || !password) {
+            msg.textContent = "Preencha todos os campos!";
+            return;
+        }
+        if (users[username]) {
+            msg.textContent = "Usuário já existe!";
+            return;
+        }
+        users[username] = password;
+        localStorage.setItem('fitvibeUsers', JSON.stringify(users));
+        msg.textContent = "Conta criada com sucesso! Faça login.";
+        msg.style.color = "green";
+    }
+
+    function login() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const msg = document.getElementById('message');
+
+        if (users[username] && users[username] === password) {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('app-container').style.display = 'flex';
+            msg.textContent = "";
+        } else {
+            msg.textContent = "Usuário ou senha incorretos!";
+            msg.style.color = "red";
+        }
+    }
+
+    function logout() {
+        document.getElementById('app-container').style.display = 'none';
+        document.getElementById('login-container').style.display = 'flex';
+        const success = document.getElementById('success-message');
+        success.style.display = 'block';
+        setTimeout(() => { success.style.display = 'none'; }, 3000);
+    }
+</script>
+
+</body>
+</html>
